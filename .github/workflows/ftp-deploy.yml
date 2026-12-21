@@ -6,6 +6,8 @@ name: Deploy Laravel to cPanel FTP
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
 
 jobs:
   deploy:
@@ -13,10 +15,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: php-actions/composer@v6
+      - uses: shivammathur/setup-php@v2
         with:
-          php_version: "8.2"
-          args: --no-dev --optimize-autoloader
+          php-version: "8.2"
+          tools: composer:v2
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
 
       - name: FTP core (Laravel)
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
