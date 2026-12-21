@@ -6,6 +6,8 @@ name: Deploy Laravel to cPanel FTP
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
 
 jobs:
   deploy:
