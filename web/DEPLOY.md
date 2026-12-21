@@ -98,10 +98,10 @@ datasource db {
 Luego:
 
 ```bash
-npx prisma migrate deploy
-npm run import:legacy
-npm run build
+bash scripts/deploy-cpanel.sh
 ```
+
+(o paso a paso: `npx prisma migrate deploy`, `npm run import:legacy`, `npm run build`)
 
 - **`import:legacy`:** carga 128 productos, categorías e imágenes en `public/catalog/` usando el SQL y la carpeta Joomla que ya tienes en el servidor.
 - **`build`:** genera la app de producción.
