@@ -48,7 +48,7 @@ La aplicación vive en la subcarpeta **`web/`**.
      `repositories/disengraficas/web`  
      (ruta completa: `/home/jnnbcmzj/repositories/disengraficas/web`)
    - **Application URL:** el dominio principal **firdoc.app** (raíz `/`, no subcarpeta).
-   - **Application startup file:** deja el que cPanel proponga o, tras instalar dependencias, suele usarse **`npm start`** (ver paso 5).
+   - **Application startup file:** `server.js` (incluido en el repo para cPanel).
 
 3. Guarda. cPanel crea un entorno virtual y variables como `PORT`.
 
