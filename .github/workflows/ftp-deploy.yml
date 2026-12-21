@@ -1,0 +1,44 @@
+name: Deploy Laravel to cPanel FTP
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: php-actions/composer@v6
+        with:
+          php_version: '8.2'
+          args: --no-dev --optimize-autoloader
+
+      - name: FTP core (Laravel)
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_HOST }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./
+          server-dir: ${{ secrets.FTP_REMOTE_CORE || '/repositories/disengraficas/' }}
+          exclude: |
+            **/.git*
+            **/.github*
+            **/web/**
+            **/legacy/joomla/files_extracted/**
+            **/legacy/joomla/archives/**
+            **/legacy/joomla/database/**
+            **/public_html/**
+            **/node_modules/**
+
+      - name: FTP public_html
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_HOST }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./public_html/
+          server-dir: ${{ secrets.FTP_REMOTE_PUBLIC || '/public_html/' }}
+          dangerous-clean-slate: false
