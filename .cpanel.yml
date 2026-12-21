@@ -1,0 +1,13 @@
+---
+# Despliegue al pulsar "Deploy HEAD Commit" en cPanel (Pull or Deploy).
+# Requiere Shell/SSH habilitado en la cuenta y app Node ya creada en web/.
+# Logs: ~/.cpanel/logs/
+deployment:
+  tasks:
+    - export WEBROOT=/home/jnnbcmzj/repositories/disengraficas/web
+    - export PATH=/home/jnnbcmzj/nodevenv/repositories/disengraficas/web/20/bin:$PATH
+    - cd $WEBROOT
+    - npm ci
+    - npx prisma migrate deploy
+    - npm run build
+    - echo "Deploy listo. Reinicia la app Node.js (FIRDOC.APP) en Setup Node.js App."
