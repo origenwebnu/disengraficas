@@ -38,6 +38,14 @@ El backup **no** forma parte de ese clone; vive en `public_html/joomla/` y el vo
    (o prueba en incógnito la URL del `.sql.gz`; si descarga, bloquea o mueve).
 3. `configuration.php` en `public_html/joomla/` contiene credenciales de BD; es normal en Joomla, pero limita quién puede ver el sitio si el dominio apunta ahí.
 
+## Archivo comprimido del sitio
+
+| Campo | Valor |
+|-------|--------|
+| Ruta servidor | `/home/jnnbcmzj/public_html/joomla/SITE-13MAR2026.zip` |
+| URL temporal | `https://firdoc.app/joomla/SITE-13MAR2026.zip` (~219 MB) |
+
 ## Acceso para análisis (agente)
 
-Pendiente: SFTP/SSH de solo lectura (host, usuario, ruta) o confirmación de rutas finales del `.sql.gz` tras moverlo.
+- SQL y ZIP descargados al entorno de trabajo del agente (no en Git).
+- Joomla **3.9**, prefijo `cw0xo_`, **VirtueMart** (`com_virtuemart`).
