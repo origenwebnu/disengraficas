@@ -16,8 +16,8 @@ Indicios: carpeta `vmfiles/` → probable **VirtueMart** (catálogo/pedidos).
 | Campo | Valor |
 |-------|--------|
 | Archivo | `yddgetef_disen2018.sql.gz` |
-| Ruta absoluta (actual) | `/home/jnnbcmzj/public_html/joomla/yddgetef_disen2018.sql.gz` |
-| URL si el sitio es público | `https://firdoc.app/joomla/yddgetef_disen2018.sql.gz` — **no dejar accesible** |
+| Ruta absoluta (actual) | `/home/jnnbcmzj/public_html/joomla/db/yddgetef_disen2018.sql.gz` |
+| URL si el sitio es público | `https://firdoc.app/joomla/db/yddgetef_disen2018.sql.gz` — bloquear o sacar de `public_html` |
 
 ## Repositorio Git (código del proyecto)
 
@@ -30,9 +30,12 @@ El backup **no** forma parte de ese clone; vive en `public_html/joomla/` y el vo
 
 ## Seguridad recomendada
 
-1. **Mover ya** `public_html/joomla/yddgetef_disen2018.sql.gz` fuera de `public_html`, por ejemplo:
-   `/home/jnnbcmzj/backups/joomla-import/yddgetef_disen2018.sql.gz`
-2. Mientras siga dentro de `joomla/`, prueba en el navegador (modo incógnito) si la URL del `.sql.gz` descarga; si sí, es urgente moverlo o bloquearlo con `.htaccess` (`<Files "*.sql.gz"> Require all denied </Files>`).
+1. Ideal: mover `joomla/db/yddgetef_disen2018.sql.gz` a `/home/jnnbcmzj/backups/joomla-import/` (fuera de `public_html`).
+2. Mientras esté en `public_html/joomla/db/`, crea `public_html/joomla/db/.htaccess` con:
+   ```apache
+   Require all denied
+   ```
+   (o prueba en incógnito la URL del `.sql.gz`; si descarga, bloquea o mueve).
 3. `configuration.php` en `public_html/joomla/` contiene credenciales de BD; es normal en Joomla, pero limita quién puede ver el sitio si el dominio apunta ahí.
 
 ## Acceso para análisis (agente)
