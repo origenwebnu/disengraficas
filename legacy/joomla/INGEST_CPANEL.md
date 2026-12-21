@@ -16,7 +16,8 @@ Indicios: carpeta `vmfiles/` → probable **VirtueMart** (catálogo/pedidos).
 | Campo | Valor |
 |-------|--------|
 | Archivo | `yddgetef_disen2018.sql.gz` |
-| Ubicación reportada | raíz del sitio en cPanel (confirmar en File Manager: ¿`public_html/` o `/home/jnnbcmzj/`?) |
+| Ruta absoluta (actual) | `/home/jnnbcmzj/public_html/joomla/yddgetef_disen2018.sql.gz` |
+| URL si el sitio es público | `https://firdoc.app/joomla/yddgetef_disen2018.sql.gz` — **no dejar accesible** |
 
 ## Repositorio Git (código del proyecto)
 
@@ -29,9 +30,9 @@ El backup **no** forma parte de ese clone; vive en `public_html/joomla/` y el vo
 
 ## Seguridad recomendada
 
-1. **Mover** `yddgetef_disen2018.sql.gz` fuera de `public_html`, por ejemplo:
+1. **Mover ya** `public_html/joomla/yddgetef_disen2018.sql.gz` fuera de `public_html`, por ejemplo:
    `/home/jnnbcmzj/backups/joomla-import/yddgetef_disen2018.sql.gz`
-2. No dejar volcados SQL descargables por URL.
+2. Mientras siga dentro de `joomla/`, prueba en el navegador (modo incógnito) si la URL del `.sql.gz` descarga; si sí, es urgente moverlo o bloquearlo con `.htaccess` (`<Files "*.sql.gz"> Require all denied </Files>`).
 3. `configuration.php` en `public_html/joomla/` contiene credenciales de BD; es normal en Joomla, pero limita quién puede ver el sitio si el dominio apunta ahí.
 
 ## Acceso para análisis (agente)
