@@ -2,7 +2,7 @@
 
 Catálogo y **solicitud de pedidos** (sin tienda ni pagos en línea) para **firdoc.app**.
 
-- **PHP 8.2+ / Laravel 11**
+- **PHP 8.2+ / Laravel 12**
 - Web pública: carpeta **`public_html/`** → se despliega en la raíz de cPanel (`~/public_html/`)
 - Código Laravel: resto del repo → `~/repositories/disengraficas/`
 - UX: logo Disengraficas, **#79b835**, fuente **Rubik**
