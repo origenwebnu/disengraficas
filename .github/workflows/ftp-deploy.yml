@@ -1,5 +1,5 @@
-# Laravel: sube a cPanel por FTP al fusionar en main.
-# Secrets: FTP_HOST, FTP_USERNAME, FTP_PASSWORD
+# Laravel: Composer en PRs; FTP a cPanel solo al fusionar en main.
+# Secrets (main): FTP_HOST, FTP_USERNAME, FTP_PASSWORD
 # Opcional: FTP_REMOTE_CORE, FTP_REMOTE_PUBLIC
 name: Deploy Laravel to cPanel FTP
 
@@ -8,9 +8,10 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,8 +25,38 @@ jobs:
       - name: Install dependencies
         run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
 
+  deploy:
+    needs: build
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Require FTP secrets
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          missing=0
+          for name in FTP_HOST FTP_USERNAME FTP_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error title=Secret faltante::$name no está en GitHub → Settings → Secrets and variables → Actions"
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          tools: composer:v2
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+
       - name: FTP core (Laravel)
-        if: github.event_name == 'push'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_HOST }}
@@ -44,7 +75,6 @@ jobs:
             **/node_modules/**
 
       - name: FTP public_html
-        if: github.event_name == 'push'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_HOST }}
