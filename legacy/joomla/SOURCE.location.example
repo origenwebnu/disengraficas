@@ -1,0 +1,18 @@
+# Copia este archivo a SOURCE.location (está en .gitignore) o dime lo mismo por chat.
+# No pongas contraseñas aquí; úsalas solo en cPanel / secretos del entorno.
+
+method: sftp
+host: firdoc.app
+port: 22
+username: TU_USUARIO_CPANEL
+remote_base: /home/TU_USUARIO/backups/joomla-import
+
+# Rutas relativas a remote_base:
+sql_file: database/disgra.sql.gz
+files_archive: files/joomla-site.tar.gz
+# o si subiste la carpeta descomprimida:
+files_dir: files/site/
+
+joomla_version:
+table_prefix:
+notes:

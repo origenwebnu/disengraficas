@@ -1,0 +1,19 @@
+# Los backups completos no van en Git (límite ~100 MB/archivo y repos enormes).
+*.sql
+*.sql.gz
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+
+# Contenido Joomla (sí va .gitkeep)
+files/**
+!files/.gitkeep
+
+database/**
+!database/.gitkeep
+
+# No versionar credenciales
+META.txt
+SOURCE.location
