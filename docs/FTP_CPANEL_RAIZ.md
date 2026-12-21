@@ -35,14 +35,23 @@
 
 ## 1. Cuenta FTP en cPanel
 
-**FTP Accounts** → **Create FTP Account** (o usa la cuenta principal `jnnbcmzj`).
+**FTP Accounts** → **Añadir cuenta de FTP** (formulario en cPanel).
 
-| Campo | Recomendación |
-|--------|----------------|
-| Usuario | ej. `ftp@firdoc.app` o `jnnbcmzj` |
-| Directorio | `/` (acceso al home) o sin restringir para poder subir a `public_html` y `repositories/` |
+| Campo | Qué poner |
+|--------|-----------|
+| **Iniciar sesión** | `deploy` (quedará `deploy@firdoc.app`) |
+| **Dominio** | `firdoc.app` |
+| **Contraseña** | Una contraseña fuerte (guárdala) |
+| **Directorio** | Borra `public_html/deploy` y deja solo **`/`** (home completo: `public_html` + `repositories`) |
+| **Cuota** | Ilimitado |
 
-Anota **host**, **usuario** y **contraseña**.
+Alternativa: usa la cuenta principal **`jnnbcmzj`** si ya la usas en otros proyectos.
+
+Anota:
+
+- **Host FTP:** suele ser `firdoc.app` o el hostname que muestra cPanel (a veces `ftp.tudominio.com`).
+- **Usuario:** `deploy@firdoc.app` o `jnnbcmzj`.
+- **Contraseña:** la que creaste.
 
 ---
 
@@ -123,13 +132,19 @@ Opcional: fusionar PR con **GitHub Actions FTP** (secretos `FTP_*`) para automat
 
 ## 7. Secretos GitHub (deploy automático)
 
-| Secret | Uso |
-|--------|-----|
-| `FTP_HOST` | Servidor FTP |
-| `FTP_USERNAME` | Usuario |
-| `FTP_PASSWORD` | Contraseña |
-| `FTP_REMOTE_CORE` | `/repositories/disengraficas/` |
-| `FTP_REMOTE_PUBLIC` | `/public_html/` |
+En el repo: **Settings** → **Secrets and variables** → **Actions** → **New repository secret**.
+
+| Secret | Valor de ejemplo |
+|--------|------------------|
+| `FTP_HOST` | `firdoc.app` |
+| `FTP_USERNAME` | `deploy@firdoc.app` |
+| `FTP_PASSWORD` | (contraseña FTP) |
+| `FTP_REMOTE_CORE` | `/repositories/disengraficas/` (opcional) |
+| `FTP_REMOTE_PUBLIC` | `/public_html/` (opcional) |
+
+Si falta `FTP_HOST`, el workflow falla con *"Input required and not supplied: server"*.
+
+Después de guardar los tres secretos obligatorios: **Actions** → **Deploy Laravel to cPanel FTP** → **Run workflow** (re-ejecutar el último merge o lanzar manual).
 
 ---
 
