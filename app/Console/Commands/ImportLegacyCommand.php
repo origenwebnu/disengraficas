@@ -6,6 +6,7 @@ use App\Models\AdminUser;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductImage;
+use App\Services\LegacyHtml;
 use App\Services\LegacySqlParser;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -47,7 +48,8 @@ class ImportLegacyCommand extends Command
         foreach ($catEs as $row) {
             $catLang[(int) $row[0]] = [
                 'name' => LegacySqlParser::stripHtml($row[1] ?? ''),
-                'desc' => LegacySqlParser::stripHtml($row[2] ?? ''),
+                'desc' => LegacyHtml::normalizeDescription($row[2] ?? ''),
+                'slug' => trim($row[6] ?? ''),
             ];
         }
 
@@ -63,9 +65,13 @@ class ImportLegacyCommand extends Command
                 $id = (int) $row[0];
                 $lang = $catLang[$id] ?? null;
                 $name = $lang['name'] ?? "Categoría {$id}";
+                $catSlug = $lang['slug'] ?? '';
+                if ($catSlug === '') {
+                    $catSlug = LegacySqlParser::slugify($name).'-'.$id;
+                }
                 Category::create([
                     'id' => $id,
-                    'slug' => LegacySqlParser::slugify($name).'-'.$id,
+                    'slug' => $catSlug,
                     'name' => $name,
                     'description' => $lang['desc'] ?? null,
                     'parent_id' => null,
@@ -81,7 +87,14 @@ class ImportLegacyCommand extends Command
             $productMedias = [];
             foreach (LegacySqlParser::loadTable($sql, $P.'virtuemart_product_medias') as $row) {
                 $pid = (int) $row[1];
-                $productMedias[$pid][] = (int) $row[2];
+                $productMedias[$pid][] = [
+                    'media_id' => (int) $row[2],
+                    'ordering' => (int) ($row[3] ?? 0),
+                ];
+            }
+            foreach ($productMedias as $pid => $rows) {
+                usort($rows, fn ($a, $b) => $a['ordering'] <=> $b['ordering']);
+                $productMedias[$pid] = $rows;
             }
             $prices = [];
             foreach (LegacySqlParser::loadTable($sql, $P.'virtuemart_product_prices') as $row) {
@@ -99,7 +112,8 @@ class ImportLegacyCommand extends Command
                 $id = (int) $row[0];
                 $prodEs[$id] = [
                     'name' => LegacySqlParser::stripHtml($row[3] ?? '') ?: "Producto {$id}",
-                    'desc' => LegacySqlParser::stripHtml($row[2] ?? ''),
+                    'desc' => LegacyHtml::normalizeDescription($row[2] ?? ''),
+                    'vm_slug' => trim($row[7] ?? ''),
                 ];
             }
 
@@ -107,11 +121,22 @@ class ImportLegacyCommand extends Command
                 $id = (int) $row[0];
                 $lang = $prodEs[$id] ?? null;
                 $name = $lang['name'] ?? "Producto {$id}";
-                $slug = LegacySqlParser::slugify($name).'-'.$id;
+                $vmSlug = $lang['vm_slug'] ?? '';
+                if ($vmSlug === '') {
+                    $vmSlug = LegacySqlParser::slugify($name);
+                }
+                if ($vmSlug === '') {
+                    $vmSlug = 'producto-'.$id;
+                }
+                $slug = $vmSlug;
+                if (Product::where('slug', $slug)->exists()) {
+                    $slug = $vmSlug.'-'.$id;
+                }
                 $product = Product::create([
                     'id' => $id,
                     'legacy_vm_id' => $id,
                     'slug' => $slug,
+                    'vm_slug' => $vmSlug,
                     'sku' => $row[3] ?? null,
                     'name' => $name,
                     'description' => $lang['desc'] ?? null,
@@ -126,7 +151,8 @@ class ImportLegacyCommand extends Command
                     ]);
                 }
                 $sort = 0;
-                foreach ($productMedias[$id] ?? [] as $mid) {
+                foreach ($productMedias[$id] ?? [] as $mediaRow) {
+                    $mid = $mediaRow['media_id'];
                     $rel = $medias[$mid] ?? '';
                     if (! $rel) {
                         continue;

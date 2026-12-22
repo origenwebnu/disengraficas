@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\LegacyHtml;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -18,13 +20,15 @@ class CatalogController extends Controller
         }
 
         $products = Product::query()
-            ->with(['images' => fn ($q) => $q->limit(1)])
+            ->with(['images' => fn ($q) => $q->orderBy('sort_order')->limit(1)])
             ->where('published', true)
             ->when($category, fn ($q) => $q->whereHas('categories', fn ($c) => $c->where('categories.id', $category->id)))
             ->when($request->filled('q'), function ($q) use ($request) {
                 $term = '%'.$request->string('q').'%';
                 $q->where(function ($w) use ($term) {
-                    $w->where('name', 'like', $term)->orWhere('description', 'like', $term);
+                    $w->where('name', 'like', $term)
+                        ->orWhere('description', 'like', $term)
+                        ->orWhere('vm_slug', 'like', $term);
                 });
             })
             ->orderBy('sort_order')
@@ -34,13 +38,75 @@ class CatalogController extends Controller
         return view('catalog.index', compact('categories', 'category', 'products'));
     }
 
-    public function show(string $slug): View
+    public function show(string $slug): RedirectResponse
     {
-        $product = Product::with(['images', 'categories'])
-            ->where('slug', $slug)
+        $product = Product::query()
             ->where('published', true)
+            ->where(function ($q) use ($slug) {
+                $q->where('slug', $slug)->orWhere('vm_slug', $slug);
+            })
             ->firstOrFail();
 
+        return redirect($product->legacyDetailPath(), 301);
+    }
+
+    public function showLegacy(string $categorySlug, string $productSlug): View|RedirectResponse
+    {
+        $product = $this->findLegacyProduct($categorySlug, $productSlug);
+        if (! $product) {
+            abort(404);
+        }
+
+        return $this->productView($product);
+    }
+
+    public function showLegacyShort(string $productSlug): View|RedirectResponse
+    {
+        $product = $this->findLegacyProduct(null, $productSlug);
+        if (! $product) {
+            abort(404);
+        }
+
+        if ($product->primaryCategory()) {
+            return redirect($product->legacyDetailPath(), 301);
+        }
+
+        return $this->productView($product);
+    }
+
+    private function productView(Product $product): View
+    {
+        $product->setAttribute(
+            'description_html',
+            LegacyHtml::rewriteLinksForApp((string) $product->description)
+        );
+
         return view('catalog.show', compact('product'));
+    }
+
+    private function findLegacyProduct(?string $categorySlug, string $productSlug): ?Product
+    {
+        $candidates = array_values(array_unique(array_filter([
+            $productSlug,
+            preg_replace('/-\d+$/', '', $productSlug) ?: null,
+        ])));
+
+        $query = Product::query()
+            ->with(['images', 'categories'])
+            ->where('published', true)
+            ->where(function ($q) use ($candidates) {
+                $q->whereIn('vm_slug', $candidates)->orWhereIn('slug', $candidates);
+            });
+
+        if ($categorySlug) {
+            $inCategory = (clone $query)
+                ->whereHas('categories', fn ($c) => $c->where('slug', $categorySlug))
+                ->first();
+            if ($inCategory) {
+                return $inCategory;
+            }
+        }
+
+        return $query->first();
     }
 }

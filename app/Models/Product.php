@@ -13,7 +13,7 @@ class Product extends Model
     protected $keyType = 'int';
 
     protected $fillable = [
-        'id', 'legacy_vm_id', 'slug', 'sku', 'name', 'description', 'price', 'published', 'sort_order',
+        'id', 'legacy_vm_id', 'slug', 'vm_slug', 'sku', 'name', 'description', 'price', 'published', 'sort_order',
     ];
 
     protected $casts = [
@@ -29,5 +29,23 @@ class Product extends Model
     public function categories(): BelongsToMany
     {
         return $this->belongsToMany(Category::class, 'category_product', 'product_id', 'category_id');
+    }
+
+    public function primaryCategory(): ?Category
+    {
+        return $this->categories()->orderBy('sort_order')->orderBy('name')->first();
+    }
+
+    public function legacyDetailPath(): string
+    {
+        $catSlug = $this->primaryCategory()?->slug ?? 'catalogo';
+        $productSlug = $this->vm_slug ?: $this->slug;
+
+        return '/'.$catSlug.'/'.$productSlug.'-detail';
+    }
+
+    public function publicUrl(): string
+    {
+        return url($this->legacyDetailPath());
     }
 }

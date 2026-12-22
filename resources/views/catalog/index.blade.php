@@ -11,7 +11,7 @@
     </div>
     <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 mt-8">
         @foreach($products as $p)
-            <a href="{{ route('catalog.show', $p->slug) }}" class="rounded-2xl border bg-white overflow-hidden shadow-sm hover:border-brand-300">
+            <a href="{{ $p->legacyDetailPath() }}" class="rounded-2xl border bg-white overflow-hidden shadow-sm hover:border-brand-300">
                 @if($p->images->first())
                     <img src="{{ $p->images->first()->url }}" alt="" class="w-full aspect-[4/3] object-cover">
                 @endif
