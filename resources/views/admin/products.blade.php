@@ -6,6 +6,7 @@
     <a href="{{ route('admin.orders') }}" class="text-green-700">← Pedidos</a>
     <a href="{{ route('admin.pages') }}" class="text-green-700">Páginas</a>
     <a href="{{ route('admin.news') }}" class="text-green-700">Notas</a>
+    <a href="{{ route('admin.settings') }}" class="text-green-700">Configuración</a>
     <h1 class="text-2xl font-bold mt-4">Productos ({{ $products->count() }})</h1>
     <ul class="mt-6 space-y-2">
         @foreach($products as $p)

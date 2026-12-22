@@ -31,6 +31,10 @@
             <input type="checkbox" name="published" value="1" @checked(old('published', $product->published))>
             <span class="text-sm">Publicado en catálogo</span>
         </label>
+        <label class="flex items-center gap-2">
+            <input type="checkbox" name="featured_on_home" value="1" @checked(old('featured_on_home', $product->featured_on_home))>
+            <span class="text-sm">Destacado en inicio (máx. 8; si hay menos, se completan con los últimos agregados)</span>
+        </label>
         <button type="submit" class="bg-brand-500 text-white px-6 py-2 rounded-full font-semibold">Guardar</button>
     </form>
 </div>

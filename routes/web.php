@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\SitePageController as AdminSitePageController;
+use App\Http\Controllers\Admin\SiteSettingController as AdminSiteSettingController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NewsController;
@@ -42,6 +43,8 @@ Route::prefix('admin')->group(function () {
         Route::get('/noticias', [AdminNewsPostController::class, 'index'])->name('admin.news');
         Route::get('/noticias/{post}/editar', [AdminNewsPostController::class, 'edit'])->name('admin.news.edit');
         Route::patch('/noticias/{post}', [AdminNewsPostController::class, 'update'])->name('admin.news.update');
+        Route::get('/configuracion', [AdminSiteSettingController::class, 'edit'])->name('admin.settings');
+        Route::patch('/configuracion', [AdminSiteSettingController::class, 'update'])->name('admin.settings.update');
     });
 });
 
