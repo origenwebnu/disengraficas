@@ -18,10 +18,15 @@ class ImportLegacyCommand extends Command
 
     protected $description = 'Importa catálogo VirtueMart desde volcado Joomla SQL + imágenes';
 
+    private int $imagesCopied = 0;
+
+    private int $imagesMissing = 0;
+
     public function handle(): int
     {
         $path = env('LEGACY_SQL_PATH');
         $root = rtrim(env('LEGACY_FILES_ROOT', ''), '/');
+        $this->info('Destino imágenes (public): '.public_path());
         if (! $path || ! is_readable($path)) {
             $this->error('LEGACY_SQL_PATH no legible');
 
@@ -145,6 +150,7 @@ class ImportLegacyCommand extends Command
         );
 
         $this->info('Importación completada.');
+        $this->info("Imágenes copiadas: {$this->imagesCopied}. No encontradas en legacy: {$this->imagesMissing}.");
 
         return 0;
     }
@@ -160,6 +166,9 @@ class ImportLegacyCommand extends Command
         if (is_readable($src)) {
             File::ensureDirectoryExists(dirname($dest));
             File::copy($src, $dest);
+            $this->imagesCopied++;
+        } else {
+            $this->imagesMissing++;
         }
 
         return '/catalog/'.$clean;
