@@ -28,12 +28,14 @@ class ProductController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'published' => ['sometimes', 'boolean'],
+            'featured_on_home' => ['sometimes', 'boolean'],
         ]);
 
         $product->update([
             'name' => $data['name'],
             'description' => $data['description'] ?? '',
             'published' => $request->boolean('published'),
+            'featured_on_home' => $request->boolean('featured_on_home'),
         ]);
 
         return redirect()->route('admin.products.edit', $product)

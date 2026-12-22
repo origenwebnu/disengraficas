@@ -19,4 +19,84 @@
     .product-html strong {
         @apply font-semibold;
     }
+
+    .site-header.is-stuck {
+        @apply fixed top-0 left-0 right-0 z-50 shadow-md;
+    }
+
+    body.has-stuck-header {
+        padding-top: 4.25rem;
+    }
+
+    .search-flyout:not(.hidden) {
+        @apply block;
+    }
+
+    .category-card {
+        @apply transition-all duration-300 ease-out;
+    }
+    .category-card:hover {
+        @apply -translate-y-1.5 shadow-lg shadow-brand-900/10 border-brand-300;
+    }
+
+    .home-hero {
+        @apply relative w-full overflow-hidden bg-brand-900;
+        aspect-ratio: 21 / 9;
+        max-height: min(72vh, 520px);
+    }
+    @media (max-width: 640px) {
+        .home-hero {
+            aspect-ratio: 16 / 10;
+            max-height: 42vh;
+        }
+    }
+    .home-hero__slides {
+        @apply relative w-full h-full;
+    }
+    .home-hero__slide {
+        @apply absolute inset-0 opacity-0 transition-opacity duration-700 ease-in-out;
+    }
+    .home-hero__slide.is-active {
+        @apply opacity-100 z-10;
+    }
+    .home-hero__img {
+        @apply w-full h-full object-cover;
+    }
+    .home-hero__dots {
+        @apply absolute bottom-4 left-0 right-0 z-20 flex justify-center gap-2;
+    }
+    .home-hero__dot {
+        @apply w-2.5 h-2.5 rounded-full bg-white/40 border-0 cursor-pointer transition-colors;
+    }
+    .home-hero__dot.is-active,
+    .home-hero__dot:hover {
+        @apply bg-white;
+    }
+
+    .product-carousel {
+        @apply relative flex items-center gap-2;
+    }
+    .product-carousel__viewport {
+        @apply flex-1;
+    }
+    .product-carousel__btn {
+        @apply shrink-0 w-10 h-10 rounded-full border border-brand-200 bg-white text-brand-800 flex items-center justify-center hover:bg-brand-50 shadow-sm;
+    }
+
+    .home-cta {
+        @apply relative overflow-hidden;
+        background: linear-gradient(135deg, #14532d 0%, #166534 35%, #15803d 65%, #22c55e 100%);
+    }
+    .home-cta::before {
+        content: '';
+        @apply absolute inset-0 opacity-30;
+        background: radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.25), transparent 55%);
+    }
+    .home-cta > div {
+        @apply relative z-10;
+    }
+
+    .whatsapp-float {
+        @apply fixed z-50 bottom-5 right-5 md:bottom-6 md:right-6 w-14 h-14 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-lg shadow-black/20 hover:scale-105 transition-transform;
+    }
 }

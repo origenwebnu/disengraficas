@@ -123,7 +123,7 @@ php artisan disen:import-pages
 php artisan disen:import-news
 ```
 
-Las **páginas institucionales** (`/cajas-plegadizas`, `/acerca-de-nosotros`, etc.) se editan en **Admin → Páginas** (`https://firdoc.app/admin/paginas`) tras el primer `disen:import-pages`. Las **notas ecológicas** (`/notas-ecologicas`) se importan con `disen:import-news` y se editan en **Admin → Notas** (`/admin/noticias`).
+Las **páginas institucionales** (`/cajas-plegadizas`, `/acerca-de-nosotros`, etc.) se editan en **Admin → Páginas** (`https://firdoc.app/admin/paginas`) tras el primer `disen:import-pages`. Las **notas ecológicas** (`/notas-ecologicas`) se importan con `disen:import-news` y se editan en **Admin → Notas** (`/admin/noticias`). **WhatsApp, teléfono y redes** en **Admin → Configuración** (`/admin/configuracion`). Los **productos destacados en inicio** se marcan al editar cada producto en el admin.
 
 **Acceso al panel:** `https://firdoc.app/admin` con el correo y contraseña de `ADMIN_EMAIL` y `ADMIN_PASSWORD` en `.env` (el import de catálogo crea o actualiza ese usuario).
 

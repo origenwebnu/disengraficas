@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Models\SiteSetting;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -17,7 +19,12 @@ class AppServiceProvider extends ServiceProvider
         }
     }
 
-    public function boot(): void {}
+    public function boot(): void
+    {
+        View::composer('layouts.app', function ($view) {
+            $view->with('siteContact', SiteSetting::contactBundle());
+        });
+    }
 
     /** @return list<string> */
     private function publicPathCandidates(): array

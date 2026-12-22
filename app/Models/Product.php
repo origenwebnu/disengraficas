@@ -13,11 +13,12 @@ class Product extends Model
     protected $keyType = 'int';
 
     protected $fillable = [
-        'id', 'legacy_vm_id', 'slug', 'vm_slug', 'sku', 'name', 'description', 'price', 'published', 'sort_order',
+        'id', 'legacy_vm_id', 'slug', 'vm_slug', 'sku', 'name', 'description', 'price', 'published', 'featured_on_home', 'sort_order',
     ];
 
     protected $casts = [
         'published' => 'boolean',
+        'featured_on_home' => 'boolean',
         'price' => 'decimal:2',
     ];
 

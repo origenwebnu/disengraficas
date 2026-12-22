@@ -11,6 +11,7 @@
         <a href="{{ route('admin.orders') }}" class="text-brand-600">Pedidos</a>
         <a href="{{ route('admin.products') }}" class="text-brand-600">Productos</a>
         <a href="{{ route('admin.pages') }}" class="text-brand-600">Páginas</a>
+        <a href="{{ route('admin.settings') }}" class="text-brand-600">Configuración</a>
     </p>
     <h1 class="text-2xl font-bold mb-6">Notas ecológicas</h1>
     <ul class="space-y-2">
