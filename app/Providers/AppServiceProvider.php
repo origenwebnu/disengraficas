@@ -10,6 +10,24 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        $this->app->bind('path.public', fn () => base_path('public_html'));
+        foreach ($this->publicPathCandidates() as $path) {
+            if (is_dir($path)) {
+                $this->app->usePublicPath($path);
+
+                return;
+            }
+        }
+    }
+
+    /** @return list<string> */
+    private function publicPathCandidates(): array
+    {
+        $env = env('PUBLIC_PATH');
+
+        return array_values(array_filter([
+            $env ? rtrim($env, '/') : null,
+            dirname(base_path()).DIRECTORY_SEPARATOR.'public_html',
+            base_path('public_html'),
+        ]));
     }
 }
