@@ -50,8 +50,8 @@ async function main() {
   for (const row of tables[`${P}virtuemart_categories_es_es`]) {
     const id = Number(row[0]);
     catLang.set(id, {
-      name: stripHtml(row[2] ?? ""),
-      desc: stripHtml(row[3] ?? ""),
+      name: stripHtml(row[1] ?? ""),
+      desc: stripHtml(row[2] ?? ""),
     });
   }
 
@@ -115,10 +115,10 @@ async function main() {
     { name: string; desc: string; slug: string }
   >();
   for (const row of tables[`${P}virtuemart_products_es_es`]) {
-    const id = Number(row[1]);
-    const name = stripHtml(row[2] ?? "") || `Producto ${id}`;
-    const desc = stripHtml(row[3] ?? "");
-    const metaSlug = stripHtml(row[10] ?? "");
+    const id = Number(row[0]);
+    const name = stripHtml(row[3] ?? "") || `Producto ${id}`;
+    const desc = stripHtml(row[2] ?? "");
+    const metaSlug = stripHtml(row[7] ?? "");
     productLang.set(id, {
       name,
       desc,

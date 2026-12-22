@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Admin</title>
     <link href="https://fonts.googleapis.com/css2?family=Rubik&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/css/app.css">
 </head>
 <body class="font-sans bg-brand-50 min-h-screen flex items-center justify-center p-4" style="font-family: Rubik, sans-serif">
 <form method="post" action="{{ route('admin.login.post') }}" class="bg-white p-8 rounded-2xl shadow w-full max-w-md space-y-4">

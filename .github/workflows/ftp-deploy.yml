@@ -25,6 +25,14 @@ jobs:
       - name: Install dependencies
         run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Build site CSS
+        run: npm ci && npm run build:css
+
   deploy:
     needs: build
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
@@ -66,6 +74,14 @@ jobs:
 
       - name: Install dependencies
         run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Build site CSS
+        run: npm ci && npm run build:css
 
       - name: FTP core (Laravel)
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
