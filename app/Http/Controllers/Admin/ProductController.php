@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class ProductController extends Controller
@@ -31,12 +32,15 @@ class ProductController extends Controller
             'featured_on_home' => ['sometimes', 'boolean'],
         ]);
 
-        $product->update([
+        $payload = [
             'name' => $data['name'],
             'description' => $data['description'] ?? '',
             'published' => $request->boolean('published'),
-            'featured_on_home' => $request->boolean('featured_on_home'),
-        ]);
+        ];
+        if (Schema::hasColumn('products', 'featured_on_home')) {
+            $payload['featured_on_home'] = $request->boolean('featured_on_home');
+        }
+        $product->update($payload);
 
         return redirect()->route('admin.products.edit', $product)
             ->with('success', 'Producto actualizado.');

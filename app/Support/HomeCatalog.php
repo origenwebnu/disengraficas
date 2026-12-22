@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Schema;
 
 class HomeCatalog
 {
@@ -35,8 +36,19 @@ class HomeCatalog
     /** @return Collection<int, Product> */
     public static function featuredProducts(int $limit = 8): Collection
     {
+        $imageLoad = fn ($q) => $q->orderBy('sort_order')->limit(1);
+
+        if (! self::hasFeaturedColumn()) {
+            return Product::query()
+                ->with(['images' => $imageLoad])
+                ->where('published', true)
+                ->orderByDesc('created_at')
+                ->limit($limit)
+                ->get();
+        }
+
         $picked = Product::query()
-            ->with(['images' => fn ($q) => $q->orderBy('sort_order')->limit(1)])
+            ->with(['images' => $imageLoad])
             ->where('published', true)
             ->where('featured_on_home', true)
             ->orderByDesc('updated_at')
@@ -49,7 +61,7 @@ class HomeCatalog
 
         $exclude = $picked->pluck('id')->all();
         $fill = Product::query()
-            ->with(['images' => fn ($q) => $q->orderBy('sort_order')->limit(1)])
+            ->with(['images' => $imageLoad])
             ->where('published', true)
             ->when($exclude !== [], fn ($q) => $q->whereNotIn('id', $exclude))
             ->orderByDesc('created_at')

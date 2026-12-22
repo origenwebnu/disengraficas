@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
 
 class SiteSetting extends Model
 {
@@ -18,6 +19,9 @@ class SiteSetting extends Model
     public static function get(string $key, ?string $default = null): ?string
     {
         try {
+            if (! Schema::hasTable('site_settings')) {
+                return $default;
+            }
             $all = Cache::remember('site_settings', 300, function () {
                 return self::query()->pluck('value', 'key')->all();
             });
