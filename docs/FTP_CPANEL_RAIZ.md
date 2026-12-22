@@ -92,7 +92,12 @@ ADMIN_EMAIL=...
 ADMIN_PASSWORD=...
 LEGACY_SQL_PATH=/home/jnnbcmzj/public_html/joomla/db/yddgetef_disen2018.sql.gz
 LEGACY_FILES_ROOT=/home/jnnbcmzj/public_html/joomla
+# Opcional si auto-detección falla:
+# PUBLIC_PATH=/home/jnnbcmzj/public_html
 ```
+
+Las fotos del catálogo se copian a `public_html/catalog/` al ejecutar `disen:import-legacy` (no van en Git).
+Si el catálogo carga sin imágenes, vuelve a correr ese comando tras un deploy del core.
 
 ---
 
