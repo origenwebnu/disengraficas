@@ -49,12 +49,6 @@ class ImportSitePagesCommand extends Command
         }
 
         $this->upsertPage(
-            'notas-ecologicas',
-            'Notas ecológicas',
-            $this->buildCategoryBlogBody($sql, 34, 'Notas ecológicas')
-        );
-
-        $this->upsertPage(
             'contactanos',
             'Contáctanos',
             $this->buildContactBody($sql)
@@ -79,25 +73,6 @@ class ImportSitePagesCommand extends Command
         }
 
         return $out;
-    }
-
-    private function buildCategoryBlogBody(string $sql, int $catId, string $heading): string
-    {
-        $parts = ["<h2>{$heading}</h2>"];
-        foreach (LegacySqlParser::loadTable($sql, 'cw0xo_content') as $row) {
-            if ((int) ($row[7] ?? 0) !== $catId) {
-                continue;
-            }
-            if (($row[6] ?? '') !== '1') {
-                continue;
-            }
-            $title = LegacySqlParser::stripHtml($row[2] ?? '');
-            $intro = LegacyHtml::normalizeDescription($row[4] ?? '');
-            $full = LegacyHtml::normalizeDescription($row[5] ?? '');
-            $parts[] = '<h3>'.htmlspecialchars($title, ENT_QUOTES, 'UTF-8').'</h3>'.$intro.$full;
-        }
-
-        return implode("\n", $parts);
     }
 
     private function buildContactBody(string $sql): string

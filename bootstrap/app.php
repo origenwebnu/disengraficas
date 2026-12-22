@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withCommands([
         \App\Console\Commands\ImportLegacyCommand::class,
         \App\Console\Commands\ImportSitePagesCommand::class,
+        \App\Console\Commands\ImportNewsCommand::class,
         \App\Console\Commands\SyncCatalogImagesCommand::class,
     ])
     ->withMiddleware(function (Middleware $middleware) {

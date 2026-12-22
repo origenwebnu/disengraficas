@@ -10,6 +10,7 @@
     <p class="mb-4 flex gap-4 flex-wrap">
         <a href="{{ route('admin.orders') }}" class="text-brand-600">Pedidos</a>
         <a href="{{ route('admin.products') }}" class="text-brand-600">Productos</a>
+        <a href="{{ route('admin.news') }}" class="text-brand-600">Notas</a>
     </p>
     <h1 class="text-2xl font-bold mb-6">Páginas del sitio</h1>
     <ul class="space-y-2">
