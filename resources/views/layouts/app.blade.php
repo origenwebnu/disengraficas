@@ -12,6 +12,11 @@
 <header class="border-b border-brand-100 bg-white shadow-sm">
     <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
         <a href="{{ route('home') }}"><img src="/brand/logo.png" alt="Disengraficas" class="h-11 w-auto"></a>
+        <form action="{{ route('catalog.index') }}" method="get" class="flex-1 min-w-[12rem] max-w-md mx-4">
+            <input type="search" name="q" value="{{ request('q') }}"
+                   placeholder="Buscar productos…"
+                   class="w-full border border-brand-200 rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400">
+        </form>
         <nav class="flex gap-6 text-sm font-medium text-neutral-700">
             <a href="{{ route('home') }}" class="hover:text-brand-600">Inicio</a>
             <a href="{{ route('catalog.index') }}" class="hover:text-brand-600">Catálogo</a>

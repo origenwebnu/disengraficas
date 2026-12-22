@@ -3,15 +3,26 @@
 @section('content')
 <div class="max-w-6xl mx-auto px-4 py-10 grid lg:grid-cols-2 gap-10">
     <div>
-        @if($product->images->first())
-            <img src="{{ $product->images->first()->url }}" class="rounded-2xl border w-full" alt="">
+        @if($product->images->isNotEmpty())
+            <img id="product-main-image" src="{{ $product->images->first()->url }}" class="rounded-2xl border w-full aspect-[4/3] object-cover" alt="{{ $product->name }}">
+            @if($product->images->count() > 1)
+                <div class="flex flex-wrap gap-2 mt-3">
+                    @foreach($product->images as $image)
+                        <button type="button"
+                                class="rounded-lg border-2 overflow-hidden w-16 h-16 flex-shrink-0 hover:border-brand-400 focus:border-brand-500"
+                                onclick="document.getElementById('product-main-image').src='{{ $image->url }}'">
+                            <img src="{{ $image->url }}" alt="" class="w-full h-full object-cover">
+                        </button>
+                    @endforeach
+                </div>
+            @endif
         @endif
     </div>
     <div>
         <h1 class="text-3xl font-bold">{{ $product->name }}</h1>
         <p class="mt-4 text-brand-700 font-semibold">{{ (float)$product->price > 0 ? '$'.number_format($product->price, 0, ',', '.').' COP' : 'Precio a cotizar' }}</p>
-        @if($product->description)
-            <p class="mt-6 text-neutral-700">{{ $product->description }}</p>
+        @if($product->description_html ?? $product->description)
+            <div class="product-html mt-6">{!! $product->description_html ?? $product->description !!}</div>
         @endif
         <div class="mt-10 rounded-2xl border bg-brand-50/50 p-6">
             <h2 class="text-lg font-semibold">Solicitar pedido</h2>

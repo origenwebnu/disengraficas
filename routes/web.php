@@ -10,10 +10,19 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 Route::get('/catalogo', [CatalogController::class, 'index'])->name('catalog.index');
-Route::get('/catalogo/{slug}', [CatalogController::class, 'show'])->name('catalog.show');
+Route::get('/catalogo/{slug}', [CatalogController::class, 'show'])->name('catalog.show')->where('slug', '[A-Za-z0-9\-]+');
 Route::post('/pedido', [OrderRequestController::class, 'store'])->name('order.store');
 
 Route::view('/contacto', 'contact')->name('contact');
+
+Route::get('/{categorySlug}/{productSlug}-detail', [CatalogController::class, 'showLegacy'])
+    ->where('categorySlug', '[a-z0-9\-]+')
+    ->where('productSlug', '[a-z0-9\-]+')
+    ->name('catalog.legacy');
+
+Route::get('/{productSlug}-detail', [CatalogController::class, 'showLegacyShort'])
+    ->where('productSlug', '[a-z0-9\-]+')
+    ->name('catalog.legacy.short');
 
 Route::prefix('admin')->group(function () {
     Route::get('/', [AuthController::class, 'showLogin'])->name('admin.login');
@@ -24,5 +33,7 @@ Route::prefix('admin')->group(function () {
         Route::get('/pedidos', [AdminOrderController::class, 'index'])->name('admin.orders');
         Route::patch('/pedidos/{order}', [AdminOrderController::class, 'updateStatus'])->name('admin.orders.status');
         Route::get('/productos', [AdminProductController::class, 'index'])->name('admin.products');
+        Route::get('/productos/{product}/editar', [AdminProductController::class, 'edit'])->name('admin.products.edit');
+        Route::patch('/productos/{product}', [AdminProductController::class, 'update'])->name('admin.products.update');
     });
 });

@@ -1,3 +1,22 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer components {
+    .product-html {
+        @apply text-neutral-700 leading-relaxed text-sm;
+    }
+    .product-html a {
+        @apply text-brand-600 underline hover:text-brand-700;
+    }
+    .product-html img {
+        @apply max-w-full h-auto rounded-lg my-2 inline-block;
+    }
+    .product-html p,
+    .product-html ul {
+        @apply my-2;
+    }
+    .product-html strong {
+        @apply font-semibold;
+    }
+}

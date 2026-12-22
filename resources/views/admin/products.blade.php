@@ -7,7 +7,10 @@
     <h1 class="text-2xl font-bold mt-4">Productos ({{ $products->count() }})</h1>
     <ul class="mt-6 space-y-2">
         @foreach($products as $p)
-            <li class="border bg-white p-3 rounded"><a href="{{ route('catalog.show', $p->slug) }}" class="text-green-700 font-medium">{{ $p->name }}</a></li>
+            <li class="border bg-white p-3 rounded flex justify-between gap-2 items-center">
+                <a href="{{ $p->legacyDetailPath() }}" class="text-green-700 font-medium" target="_blank" rel="noopener">{{ $p->name }}</a>
+                <a href="{{ route('admin.products.edit', $p) }}" class="text-sm text-neutral-600 underline">Editar</a>
+            </li>
         @endforeach
     </ul>
 </div>
