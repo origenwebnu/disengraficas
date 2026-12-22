@@ -19,7 +19,7 @@ class SiteSetting extends Model
     public static function get(string $key, ?string $default = null): ?string
     {
         try {
-            if (! Schema::hasTable('site_settings')) {
+            if (! self::hasSettingsTable()) {
                 return $default;
             }
             $all = Cache::remember('site_settings', 300, function () {
@@ -51,5 +51,14 @@ class SiteSetting extends Model
             'instagram_url' => self::get('instagram_url', '') ?? '',
             'youtube_url' => self::get('youtube_url', '') ?? '',
         ];
+    }
+
+    private static function hasSettingsTable(): bool
+    {
+        try {
+            return Schema::hasTable('site_settings');
+        } catch (\Throwable) {
+            return false;
+        }
     }
 }

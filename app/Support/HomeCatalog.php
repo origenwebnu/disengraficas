@@ -39,19 +39,14 @@ class HomeCatalog
         $imageLoad = fn ($q) => $q->orderBy('sort_order')->limit(1);
 
         if (! self::hasFeaturedColumn()) {
-            return Product::query()
-                ->with(['images' => $imageLoad])
-                ->where('published', true)
-                ->orderByDesc('created_at')
-                ->limit($limit)
-                ->get();
+            return self::latestProductsQuery($imageLoad, $limit)->get();
         }
 
         $picked = Product::query()
             ->with(['images' => $imageLoad])
             ->where('published', true)
             ->where('featured_on_home', true)
-            ->orderByDesc('updated_at')
+            ->orderByDesc('id')
             ->limit($limit)
             ->get();
 
@@ -60,14 +55,37 @@ class HomeCatalog
         }
 
         $exclude = $picked->pluck('id')->all();
-        $fill = Product::query()
-            ->with(['images' => $imageLoad])
-            ->where('published', true)
+        $fill = self::latestProductsQuery($imageLoad, $limit - $picked->count())
             ->when($exclude !== [], fn ($q) => $q->whereNotIn('id', $exclude))
-            ->orderByDesc('created_at')
-            ->limit($limit - $picked->count())
             ->get();
 
         return $picked->concat($fill);
+    }
+
+    private static function latestProductsQuery(callable $imageLoad, int $limit): \Illuminate\Database\Eloquent\Builder
+    {
+        $query = Product::query()
+            ->with(['images' => $imageLoad])
+            ->where('published', true)
+            ->limit($limit);
+
+        try {
+            if (Schema::hasColumn('products', 'created_at')) {
+                return $query->orderByDesc('created_at');
+            }
+        } catch (\Throwable) {
+            // fall through
+        }
+
+        return $query->orderByDesc('id');
+    }
+
+    private static function hasFeaturedColumn(): bool
+    {
+        try {
+            return Schema::hasColumn('products', 'featured_on_home');
+        } catch (\Throwable) {
+            return false;
+        }
     }
 }
