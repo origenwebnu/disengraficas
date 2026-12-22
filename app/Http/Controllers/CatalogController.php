@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Product;
 use App\Services\LegacyHtml;
+use App\Support\ProductSlugQuery;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -27,8 +28,10 @@ class CatalogController extends Controller
                 $term = '%'.$request->string('q').'%';
                 $q->where(function ($w) use ($term) {
                     $w->where('name', 'like', $term)
-                        ->orWhere('description', 'like', $term)
-                        ->orWhere('vm_slug', 'like', $term);
+                        ->orWhere('description', 'like', $term);
+                    if (ProductSlugQuery::hasVmSlugColumn()) {
+                        $w->orWhere('vm_slug', 'like', $term);
+                    }
                 });
             })
             ->orderBy('sort_order')
@@ -42,9 +45,7 @@ class CatalogController extends Controller
     {
         $product = Product::query()
             ->where('published', true)
-            ->where(function ($q) use ($slug) {
-                $q->where('slug', $slug)->orWhere('vm_slug', $slug);
-            })
+            ->tap(fn ($q) => ProductSlugQuery::applySlugMatch($q, [$slug]))
             ->firstOrFail();
 
         return redirect($product->legacyDetailPath(), 301);
@@ -94,9 +95,7 @@ class CatalogController extends Controller
         $query = Product::query()
             ->with(['images', 'categories'])
             ->where('published', true)
-            ->where(function ($q) use ($candidates) {
-                $q->whereIn('vm_slug', $candidates)->orWhereIn('slug', $candidates);
-            });
+            ->tap(fn ($q) => ProductSlugQuery::applySlugMatch($q, $candidates));
 
         if ($categorySlug) {
             $inCategory = (clone $query)
