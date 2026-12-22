@@ -97,7 +97,15 @@ LEGACY_FILES_ROOT=/home/jnnbcmzj/public_html/joomla
 ```
 
 Las fotos del catálogo se copian a `public_html/catalog/` al ejecutar `disen:import-legacy` (no van en Git).
-Si el catálogo carga sin imágenes, vuelve a correr ese comando tras un deploy del core.
+`LEGACY_FILES_ROOT` debe ser la carpeta Joomla que **contiene** `images/` (ej. `.../public_html/joomla`).
+
+Si el catálogo carga sin imágenes:
+
+```bash
+php artisan disen:sync-catalog-images
+```
+
+(o el mismo comando vía Cron). Revisa `import.log`: debe mostrar el `Destino imágenes` en `.../public_html` y contadores de copiadas.
 
 ---
 

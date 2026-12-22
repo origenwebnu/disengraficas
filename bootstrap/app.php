@@ -12,6 +12,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withCommands([
         \App\Console\Commands\ImportLegacyCommand::class,
+        \App\Console\Commands\SyncCatalogImagesCommand::class,
     ])
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([

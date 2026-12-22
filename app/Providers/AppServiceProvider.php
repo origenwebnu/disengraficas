@@ -6,9 +6,7 @@ use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
-    public function register(): void {}
-
-    public function boot(): void
+    public function register(): void
     {
         foreach ($this->publicPathCandidates() as $path) {
             if (is_dir($path)) {
@@ -18,6 +16,8 @@ class AppServiceProvider extends ServiceProvider
             }
         }
     }
+
+    public function boot(): void {}
 
     /** @return list<string> */
     private function publicPathCandidates(): array
