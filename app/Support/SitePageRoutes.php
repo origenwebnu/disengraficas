@@ -11,11 +11,11 @@ class SitePageRoutes
 {
     public static function register(): void
     {
-        if (! Schema::hasTable('site_pages')) {
-            return;
-        }
-
         try {
+            if (! Schema::hasTable('site_pages')) {
+                return;
+            }
+
             $slugs = SitePage::query()->where('published', true)->pluck('slug');
         } catch (\Throwable) {
             return;
