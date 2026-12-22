@@ -86,27 +86,33 @@ class CatalogController extends Controller
 
     private function findLegacyProduct(?string $categorySlug, string $productSlug): ?Product
     {
-        $candidates = array_values(array_unique(array_filter([
-            $productSlug,
-            preg_replace('/-\d+$/', '', $productSlug) ?: null,
-        ])));
+        $product = $this->legacyProductQuery($categorySlug, $productSlug)->first();
+        if ($product) {
+            return $product;
+        }
 
+        // Solo si no hay coincidencia exacta (ej. URL sin sufijo -1).
+        $fallback = preg_replace('/-\d+$/', '', $productSlug);
+        if ($fallback !== '' && $fallback !== $productSlug) {
+            return $this->legacyProductQuery($categorySlug, $fallback)->first();
+        }
+
+        return null;
+    }
+
+    private function legacyProductQuery(?string $categorySlug, string $slug): \Illuminate\Database\Eloquent\Builder
+    {
         $query = Product::query()
             ->with(['images', 'categories'])
             ->where('published', true)
-            ->where(function ($q) use ($candidates) {
-                $q->whereIn('vm_slug', $candidates)->orWhereIn('slug', $candidates);
+            ->where(function ($q) use ($slug) {
+                $q->where('slug', $slug)->orWhere('vm_slug', $slug);
             });
 
         if ($categorySlug) {
-            $inCategory = (clone $query)
-                ->whereHas('categories', fn ($c) => $c->where('slug', $categorySlug))
-                ->first();
-            if ($inCategory) {
-                return $inCategory;
-            }
+            $query->whereHas('categories', fn ($c) => $c->where('slug', $categorySlug));
         }
 
-        return $query->first();
+        return $query;
     }
 }
