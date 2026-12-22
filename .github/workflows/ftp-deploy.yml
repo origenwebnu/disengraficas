@@ -32,7 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Require FTP secrets
+      - name: Prepare FTP connection settings
         env:
           FTP_HOST: ${{ secrets.FTP_HOST }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
@@ -45,7 +45,18 @@ jobs:
               missing=1
             fi
           done
-          exit "$missing"
+          if [ "$missing" -ne 0 ]; then
+            exit 1
+          fi
+          host="$(printf '%s' "$FTP_HOST" | tr -d '\r\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's|^ftp://||' -e 's|^ftps://||' -e 's|:21$||' -e 's|/$||')"
+          user="$(printf '%s' "$FTP_USERNAME" | tr -d '\r\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+          if ! getent hosts "$host" >/dev/null 2>&1; then
+            echo "::error title=FTP_HOST inválido::El valor de FTP_HOST no resuelve por DNS (longitud ${#host}). Usa solo ftp.firdoc.app o la IP de cPanel, sin ftp:// ni :21 ni espacios."
+            exit 1
+          fi
+          echo "FTP_SERVER=$host" >> "$GITHUB_ENV"
+          echo "FTP_USER=$user" >> "$GITHUB_ENV"
+          echo "FTP server resolves OK (host length ${#host})."
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -59,8 +70,8 @@ jobs:
       - name: FTP core (Laravel)
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ secrets.FTP_HOST }}
-          username: ${{ secrets.FTP_USERNAME }}
+          server: ${{ env.FTP_SERVER }}
+          username: ${{ env.FTP_USER }}
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./
           server-dir: ${{ secrets.FTP_REMOTE_CORE || '/repositories/disengraficas/' }}
@@ -77,8 +88,8 @@ jobs:
       - name: FTP public_html
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ secrets.FTP_HOST }}
-          username: ${{ secrets.FTP_USERNAME }}
+          server: ${{ env.FTP_SERVER }}
+          username: ${{ env.FTP_USER }}
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./public_html/
           server-dir: ${{ secrets.FTP_REMOTE_PUBLIC || '/public_html/' }}
