@@ -9,9 +9,13 @@ return Application::configure(basePath: dirname(__DIR__))
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        then: function () {
+            \App\Support\SitePageRoutes::register();
+        },
     )
     ->withCommands([
         \App\Console\Commands\ImportLegacyCommand::class,
+        \App\Console\Commands\ImportSitePagesCommand::class,
         \App\Console\Commands\SyncCatalogImagesCommand::class,
     ])
     ->withMiddleware(function (Middleware $middleware) {

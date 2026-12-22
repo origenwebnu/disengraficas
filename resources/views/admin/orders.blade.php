@@ -10,6 +10,7 @@
     <div class="flex gap-4 mb-6">
         <h1 class="text-2xl font-bold flex-1">Pedidos</h1>
         <a href="{{ route('admin.products') }}" class="text-green-700">Productos</a>
+        <a href="{{ route('admin.pages') }}" class="text-green-700">Páginas</a>
         <form method="post" action="{{ route('admin.logout') }}">@csrf<button class="text-gray-600">Salir</button></form>
     </div>
     <table class="w-full text-sm border bg-white">
