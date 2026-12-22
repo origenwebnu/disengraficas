@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
-<head><meta charset="utf-8"><title>Productos</title><script src="https://cdn.tailwindcss.com"></script></head>
+<head><meta charset="utf-8"><title>Productos</title><link rel="stylesheet" href="/css/app.css"></head>
 <body class="p-6 font-sans">
 <div class="max-w-6xl mx-auto">
     <a href="{{ route('admin.orders') }}" class="text-green-700">← Pedidos</a>

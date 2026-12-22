@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <title>Pedidos</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/css/app.css">
 </head>
 <body class="p-6 font-sans">
 <div class="max-w-6xl mx-auto">

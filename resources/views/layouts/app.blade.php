@@ -6,22 +6,7 @@
     <title>@yield('title', 'Disengraficas')</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Rubik', 'system-ui', 'sans-serif'] },
-                    colors: {
-                        brand: {
-                            50:'#f4fbea',100:'#e4f6d0',200:'#c9eda5',300:'#a8e075',400:'#89d04a',
-                            500:'#79b835',600:'#5c9424',700:'#48711f',800:'#3b5a1e',900:'#334d1d',950:'#192a0b',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    <link rel="stylesheet" href="/css/app.css">
 </head>
 <body class="min-h-screen flex flex-col bg-[#fafdf7] text-neutral-900 font-sans">
 <header class="border-b border-brand-100 bg-white shadow-sm">

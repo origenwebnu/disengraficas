@@ -41,8 +41,8 @@ class ImportLegacyCommand extends Command
         $catLang = [];
         foreach ($catEs as $row) {
             $catLang[(int) $row[0]] = [
-                'name' => LegacySqlParser::stripHtml($row[2] ?? ''),
-                'desc' => LegacySqlParser::stripHtml($row[3] ?? ''),
+                'name' => LegacySqlParser::stripHtml($row[1] ?? ''),
+                'desc' => LegacySqlParser::stripHtml($row[2] ?? ''),
             ];
         }
 
@@ -91,10 +91,10 @@ class ImportLegacyCommand extends Command
             }
             $prodEs = [];
             foreach (LegacySqlParser::loadTable($sql, $P.'virtuemart_products_es_es') as $row) {
-                $id = (int) $row[1];
+                $id = (int) $row[0];
                 $prodEs[$id] = [
-                    'name' => LegacySqlParser::stripHtml($row[2] ?? '') ?: "Producto {$id}",
-                    'desc' => LegacySqlParser::stripHtml($row[3] ?? ''),
+                    'name' => LegacySqlParser::stripHtml($row[3] ?? '') ?: "Producto {$id}",
+                    'desc' => LegacySqlParser::stripHtml($row[2] ?? ''),
                 ];
             }
 
