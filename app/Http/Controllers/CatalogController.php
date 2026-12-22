@@ -39,7 +39,22 @@ class CatalogController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('catalog.index', compact('categories', 'category', 'products'));
+        return $this->catalogIndexView($categories, $category, $products, false);
+    }
+
+    public function showLegacyCatalog(string $categorySlug): View
+    {
+        $category = $this->findPublishedCategoryBySlug($categorySlug);
+        $categories = Category::query()->where('published', true)->orderBy('sort_order')->get();
+        $products = Product::query()
+            ->with(['images' => fn ($q) => $q->orderBy('sort_order')->limit(1)])
+            ->where('published', true)
+            ->whereHas('categories', fn ($c) => $c->where('categories.id', $category->id))
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get();
+
+        return $this->catalogIndexView($categories, $category, $products, true);
     }
 
     public function show(string $slug): RedirectResponse
@@ -160,5 +175,36 @@ class CatalogController extends Controller
         }
 
         return $ids;
+    }
+
+    /**
+     * @param  \Illuminate\Support\Collection<int, Category>  $categories
+     * @param  \Illuminate\Support\Collection<int, Product>  $products
+     */
+    private function catalogIndexView($categories, ?Category $category, $products, bool $legacyCatalog): View
+    {
+        $categoryDescriptionHtml = null;
+        if ($category && trim((string) $category->description) !== '') {
+            $categoryDescriptionHtml = LegacyHtml::rewriteLinksForApp((string) $category->description);
+        }
+
+        return view('catalog.index', compact(
+            'categories',
+            'category',
+            'products',
+            'legacyCatalog',
+            'categoryDescriptionHtml',
+        ));
+    }
+
+    private function findPublishedCategoryBySlug(string $categorySlug): Category
+    {
+        foreach (Category::query()->where('published', true)->get() as $category) {
+            if (LegacySlug::matches($categorySlug, (string) $category->slug)) {
+                return $category;
+            }
+        }
+
+        abort(404);
     }
 }
