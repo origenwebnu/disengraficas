@@ -16,15 +16,6 @@ Route::post('/pedido', [OrderRequestController::class, 'store'])->name('order.st
 
 Route::redirect('/contacto', '/contactanos', 301);
 
-Route::get('/{categorySlug}/{productSlug}-detail', [CatalogController::class, 'showLegacy'])
-    ->where('categorySlug', '[a-z0-9\-]+')
-    ->where('productSlug', '[a-z0-9\-]+')
-    ->name('catalog.legacy');
-
-Route::get('/{productSlug}-detail', [CatalogController::class, 'showLegacyShort'])
-    ->where('productSlug', '[a-z0-9\-]+')
-    ->name('catalog.legacy.short');
-
 Route::prefix('admin')->group(function () {
     Route::get('/', [AuthController::class, 'showLogin'])->name('admin.login');
     Route::post('/login', [AuthController::class, 'login'])->name('admin.login.post');
@@ -41,3 +32,7 @@ Route::prefix('admin')->group(function () {
         Route::patch('/paginas/{page}', [AdminSitePageController::class, 'update'])->name('admin.pages.update');
     });
 });
+
+Route::get('/{path}-detail', [CatalogController::class, 'showLegacyPath'])
+    ->where('path', '.*')
+    ->name('catalog.legacy');

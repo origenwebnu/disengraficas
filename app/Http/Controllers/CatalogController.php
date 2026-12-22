@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Product;
 use App\Services\LegacyHtml;
+use App\Support\LegacySlug;
 use App\Support\ProductSlugQuery;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -51,14 +52,26 @@ class CatalogController extends Controller
         return redirect($product->legacyDetailPath(), 301);
     }
 
-    public function showLegacy(string $categorySlug, string $productSlug): View|RedirectResponse
+    public function showLegacyPath(string $path): View|RedirectResponse
     {
-        $product = $this->findLegacyProduct($categorySlug, $productSlug);
-        if (! $product) {
-            abort(404);
+        if (! str_contains($path, '/')) {
+            return $this->showLegacyShort($path);
         }
 
-        return $this->productView($product);
+        $segments = array_values(array_filter(explode('/', $path), fn ($s) => $s !== ''));
+        if ($segments === []) {
+            abort(404);
+        }
+        $productSlug = array_pop($segments);
+
+        foreach (array_merge(array_reverse($segments), [null]) as $categorySlug) {
+            $product = $this->findLegacyProduct($categorySlug, $productSlug);
+            if ($product) {
+                return $this->productView($product);
+            }
+        }
+
+        abort(404);
     }
 
     public function showLegacyShort(string $productSlug): View|RedirectResponse
@@ -87,31 +100,65 @@ class CatalogController extends Controller
 
     private function findLegacyProduct(?string $categorySlug, string $productSlug): ?Product
     {
-        $product = $this->legacyProductQuery($categorySlug, $productSlug)->first();
+        $slugCandidates = LegacySlug::suffixVariants($productSlug);
+
+        $product = $this->legacyProductQuery($categorySlug, $slugCandidates)->first();
         if ($product) {
             return $product;
         }
 
-        // Solo si no hay coincidencia exacta (ej. URL sin sufijo -1).
-        $fallback = preg_replace('/-\d+$/', '', $productSlug);
-        if ($fallback !== '' && $fallback !== $productSlug) {
-            return $this->legacyProductQuery($categorySlug, $fallback)->first();
-        }
-
-        return null;
+        return $this->legacyProductQueryFuzzy($categorySlug, $productSlug);
     }
 
-    private function legacyProductQuery(?string $categorySlug, string $slug): \Illuminate\Database\Eloquent\Builder
+    private function legacyProductQueryFuzzy(?string $categorySlug, string $productSlug): ?Product
+    {
+        $query = Product::query()
+            ->with(['images', 'categories'])
+            ->where('published', true);
+
+        if ($categorySlug) {
+            $categoryIds = $this->matchingCategoryIds($categorySlug);
+            if ($categoryIds === []) {
+                return null;
+            }
+            $query->whereHas('categories', fn ($c) => $c->whereIn('categories.id', $categoryIds));
+        }
+
+        return $query->get()->first(
+            fn (Product $p) => LegacySlug::matches($productSlug, (string) ($p->vm_slug ?: $p->slug))
+        );
+    }
+
+    /** @param  list<string>  $slugCandidates */
+    private function legacyProductQuery(?string $categorySlug, array $slugCandidates): \Illuminate\Database\Eloquent\Builder
     {
         $query = Product::query()
             ->with(['images', 'categories'])
             ->where('published', true)
-            ->tap(fn ($q) => ProductSlugQuery::applySlugMatch($q, [$slug]));
+            ->tap(fn ($q) => ProductSlugQuery::applySlugMatch($q, $slugCandidates));
 
         if ($categorySlug) {
-            $query->whereHas('categories', fn ($c) => $c->where('slug', $categorySlug));
+            $categoryIds = $this->matchingCategoryIds($categorySlug);
+            if ($categoryIds === []) {
+                $query->whereRaw('0 = 1');
+            } else {
+                $query->whereHas('categories', fn ($c) => $c->whereIn('categories.id', $categoryIds));
+            }
         }
 
         return $query;
+    }
+
+    /** @return list<int> */
+    private function matchingCategoryIds(string $categorySlug): array
+    {
+        $ids = [];
+        foreach (Category::query()->where('published', true)->get(['id', 'slug']) as $category) {
+            if (LegacySlug::matches($categorySlug, (string) $category->slug)) {
+                $ids[] = (int) $category->id;
+            }
+        }
+
+        return $ids;
     }
 }
