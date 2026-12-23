@@ -92,11 +92,12 @@ ADMIN_EMAIL=...
 ADMIN_PASSWORD=...
 LEGACY_SQL_PATH=/home/jnnbcmzj/public_html/joomla/db/yddgetef_disen2018.sql.gz
 LEGACY_FILES_ROOT=/home/jnnbcmzj/public_html/joomla
+PRODUCT_IMAGES_BASE_URL=https://origendb.online/images
 # Opcional si auto-detección falla:
 # PUBLIC_PATH=/home/jnnbcmzj/public_html
 ```
 
-Las fotos del catálogo se copian a `public_html/catalog/` al ejecutar `disen:import-legacy` (no van en Git).
+Las fotos del catálogo pueden vivir en CDN externo (`PRODUCT_IMAGES_BASE_URL`, ej. `https://origendb.online/images`) o copiarse a `public_html/catalog/` al importar (no van en Git).
 `LEGACY_FILES_ROOT` debe ser la carpeta Joomla que **contiene** `images/` (ej. `.../public_html/joomla`).
 
 Si el catálogo carga sin imágenes:
@@ -106,6 +107,15 @@ php artisan disen:sync-catalog-images
 ```
 
 (o el mismo comando vía Cron). Revisa `import.log`: debe mostrar el `Destino imágenes` en `.../public_html` y contadores de copiadas.
+
+Si las imágenes están en otro host (ej. `https://origendb.online/images/`):
+
+```bash
+# En .env: PRODUCT_IMAGES_BASE_URL=https://origendb.online/images
+php artisan disen:rewrite-product-image-urls
+```
+
+Eso actualiza la columna `url` en `product_images` a URL absolutas bajo esa base.
 
 ---
 
