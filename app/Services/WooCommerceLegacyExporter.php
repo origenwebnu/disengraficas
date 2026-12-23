@@ -250,10 +250,12 @@ class WooCommerceLegacyExporter
 
     private function absoluteImageUrl(string $relative): string
     {
-        $path = '/'.ltrim($relative, '/');
-        $base = rtrim($this->imageBaseUrl, '/');
+        $clean = ltrim($relative, '/');
+        if (str_starts_with($clean, 'images/')) {
+            $clean = substr($clean, strlen('images/'));
+        }
 
-        return $base.$path;
+        return rtrim($this->imageBaseUrl, '/').'/'.ltrim($clean, '/');
     }
 
     private function formatPrice(float $price): string

@@ -11,7 +11,7 @@ class ExportWooCommerceCommand extends Command
     protected $signature = 'disen:export-woocommerce
         {--sql= : Ruta al .sql o .sql.gz (por defecto LEGACY_SQL_PATH)}
         {--out= : Carpeta de salida (por defecto legacy/exports/woocommerce)}
-        {--image-base= : URL base para imágenes (por defecto WOOCOMMERCE_IMAGE_BASE_URL o APP_URL)}';
+        {--image-base= : URL base para imágenes (por defecto WOOCOMMERCE_IMAGE_BASE_URL o https://origendb.online/images)}';
 
     protected $description = 'Exporta categorías y productos VirtueMart a CSV compatible con WooCommerce';
 
@@ -34,7 +34,7 @@ class ExportWooCommerceCommand extends Command
         }
 
         $imageBase = $this->option('image-base')
-            ?: env('WOOCOMMERCE_IMAGE_BASE_URL', env('APP_URL', 'https://firdoc.app'));
+            ?: env('WOOCOMMERCE_IMAGE_BASE_URL', env('PRODUCT_IMAGES_BASE_URL', 'https://origendb.online/images'));
 
         $outDir = $this->option('out') ?: base_path('legacy/exports/woocommerce');
         File::ensureDirectoryExists($outDir);

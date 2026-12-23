@@ -1,38 +1,52 @@
-# Export WooCommerce (VirtueMart / Joomla)
+# Migración Joomla VirtueMart → WooCommerce
 
-Generado desde el volcado `yddgetef_disen2018.sql.gz` (prefijo `cw0xo_`, VirtueMart).
+Fuente: [yddgetef_disen2018.sql.gz](https://firdoc.app/joomla/db/yddgetef_disen2018.sql.gz) (prefijo `cw0xo_`).
 
-## Archivos
+**Imágenes de producto:** URLs absolutas bajo `https://origendb.online/images/` (misma estructura que Joomla: `stories/virtuemart/product/...`).
+
+## Archivos para descargar
 
 | Archivo | Uso |
 |---------|-----|
-| `woocommerce-products.csv` | **Import principal** en WooCommerce → Productos → Importar |
-| `woocommerce-categories.csv` | Referencia de categorías, padres y rutas (`category_path`) |
+| `woocommerce-products.csv` | Import en **WooCommerce → Productos → Importar** (128 productos) |
+| `woocommerce-categories.csv` | Referencia / Excel (15 categorías, padre e hijo) |
+| `woocommerce-staging-tables.sql` | **phpMyAdmin → Importar** en la BD de WordPress (tablas `disen_vm_export_*`) |
 
-## Regenerar
+Enlaces directos (rama en GitHub): ver carpeta  
+`legacy/exports/woocommerce/` en el repositorio `origenwebnu/disengraficas`.
+
+## phpMyAdmin (SQL)
+
+1. Abre la base de datos de tu WordPress/WooCommerce en phpMyAdmin.
+2. Pestaña **Importar** → archivo **`woocommerce-staging-tables.sql`**.
+3. Ejecutar. Quedan dos tablas de consulta:
+   - `disen_vm_export_categories`
+   - `disen_vm_export_products` (columna `images` ya con `https://origendb.online/images/...`)
+
+No son tablas nativas de WooCommerce; sirven para revisar datos, hacer JOINs o alimentar un script/plugin. El alta en WooCommerce se hace con el **CSV de productos**.
+
+## WooCommerce (CSV)
+
+1. En el admin de WordPress: **WooCommerce → Productos → Importar**.
+2. Subir **`woocommerce-products.csv`**.
+3. Mapear columnas (Type, SKU, Name, Categories, Images, etc.).
+4. Las categorías se crean al importar según la columna `Categories`.
+5. Precio vacío = producto a cotizar en el sitio antiguo.
+
+## Categorías y subcategorías
+
+En este volcado todas las categorías de tienda tienen como padre **«CATALOGO DE PRODUCTOS»** (id 1). No hay más niveles de subcategoría anidados.
+
+- `woocommerce-categories.csv`: columnas `parent_id`, `parent_name`, `category_path`.
+- En productos, `Categories` usa el nombre sin la raíz del catálogo.
+
+## Regenerar archivos
 
 ```bash
 curl -L -o /tmp/yddgetef_disen2018.sql.gz \
   https://firdoc.app/joomla/db/yddgetef_disen2018.sql.gz
 
-LEGACY_SQL_PATH=/tmp/yddgetef_disen2018.sql.gz \
-WOOCOMMERCE_IMAGE_BASE_URL=https://firdoc.app \
-php artisan disen:export-woocommerce
+php artisan disen:export-woocommerce \
+  --sql=/tmp/yddgetef_disen2018.sql.gz \
+  --image-base=https://origendb.online/images
 ```
-
-## Import en WooCommerce
-
-1. Subir antes las imágenes a tu WordPress (`wp-content/uploads/...`) **o** dejar las URLs actuales en la columna `Images` (apuntan a `https://firdoc.app/images/...`).
-2. Productos → **Importar** → elegir `woocommerce-products.csv`.
-3. Mapear columnas si WooCommerce lo pide (nombres estándar en inglés).
-4. Productos con precio `0` en VirtueMart quedan con `Regular price` vacío (cotización).
-
-## Categorías
-
-En VirtueMart todas las categorías de tienda cuelgan de la raíz `CATALOGO DE PRODUCTOS` (id 1). En el CSV de productos la columna `Categories` omite esa raíz y usa nombres en español, p. ej. `Laboratorios`, `Pastelerías Panaderías`.
-
-No hay subcategorías anidadas más profundas en este backup; `parent_id` en `woocommerce-categories.csv` refleja la jerarquía VM.
-
-## SQL alternativo
-
-Este repositorio no incluye SQL insert directo en tablas `wp_*` (prefijo y versión de WordPress varían). Si necesitas SQL nativo de WordPress, importa primero los CSV o usa un plugin de migración VM→WooCommerce.
