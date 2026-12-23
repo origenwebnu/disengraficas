@@ -1,6 +1,5 @@
 @extends('layouts.app')
 @section('title', 'Disengraficas | Empaques ecológicos')
-@section('main_class', 'pt-0')
 @section('content')
 <section class="home-hero" aria-label="Banners">
     <div class="home-hero__slides">

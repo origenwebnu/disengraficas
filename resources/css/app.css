@@ -20,12 +20,33 @@
         @apply font-semibold;
     }
 
-    .site-header.is-stuck {
-        @apply fixed top-0 left-0 right-0 z-50 shadow-md;
+    .site-header {
+        @apply fixed top-0 left-0 right-0 z-50 bg-white shadow-sm;
     }
 
-    body.has-stuck-header {
-        padding-top: 4.25rem;
+    body.site-body {
+        padding-top: 4rem;
+    }
+    @media (min-width: 768px) {
+        body.site-body {
+            padding-top: 4.25rem;
+        }
+    }
+
+    .site-header.is-stuck {
+        @apply shadow-md;
+    }
+
+    .site-logo {
+        max-height: 2.5rem;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+    }
+    @media (min-width: 768px) {
+        .site-logo {
+            max-height: 2.75rem;
+        }
     }
 
     .search-flyout:not(.hidden) {
