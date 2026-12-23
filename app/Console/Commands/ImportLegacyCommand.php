@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\ProductImage;
 use App\Services\LegacyHtml;
 use App\Services\LegacySqlParser;
+use App\Support\ProductImageUrl;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -184,6 +185,11 @@ class ImportLegacyCommand extends Command
     private function publishImage(string $root, string $relative): string
     {
         $clean = ltrim($relative, '/');
+        $external = ProductImageUrl::rewriteToBase('/'.$clean);
+        if ($external !== null && ProductImageUrl::baseUrl() !== null) {
+            return $external;
+        }
+
         if (! str_starts_with($clean, 'images/')) {
             return '/'.$clean;
         }
