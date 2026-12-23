@@ -2,9 +2,7 @@
     const header = document.getElementById('site-header');
     if (header) {
         const onScroll = () => {
-            const stuck = window.scrollY > 8;
-            header.classList.toggle('is-stuck', stuck);
-            document.body.classList.toggle('has-stuck-header', stuck);
+            header.classList.toggle('is-stuck', window.scrollY > 8);
         };
         onScroll();
         window.addEventListener('scroll', onScroll, { passive: true });
